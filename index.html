@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aero Purple CRT TV - Glitch Edition</title>
+<title>Aero Purple CRT TV - Mobile Ready</title>
 
 <style>
 :root{
@@ -111,9 +111,9 @@ body::after{
 .video:hover{ transform:scale(1.05); }
 .video img{ width:100%; display:block; }
 
-/* ===== TV MAIN (Proporciones Pagina12.html) ===== */
+/* ===== TV MAIN ===== */
 .tv-wrapper {
-  width: 80%; /* Mantenido de Pagina12.html[cite: 3] */
+  width: 80%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -122,7 +122,7 @@ body::after{
 .tv{
   position:relative;
   width: 100%;
-  height: 90%; /* Mantenido de Pagina12.html[cite: 3] */
+  height: 90%;
   padding:18px;
   border-radius:32px;
   background: linear-gradient(145deg, #b06cff 0%, #7f2fff 18%, #5d18ca 48%, #42108f 78%, #2a045f 100%);
@@ -169,17 +169,16 @@ body::after{
   background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.18) 3px);
 }
 
-/* ===== EFECTO GLITCH (De Pagina12.html) ===== */
 .error-screen {
   position: absolute; inset: 0; 
-  background: repeating-linear-gradient(0deg, #111 0px, #222 2px, #000 4px); /*[cite: 3] */
+  background: repeating-linear-gradient(0deg, #111 0px, #222 2px, #000 4px);
   z-index: 15; display: none; flex-direction: column; justify-content: center; align-items: center;
   color: #ff3333; text-shadow: 2px 2px 5px rgba(255,0,0,0.5); font-family: monospace;
 }
 
 .error-screen h2 {
   font-size: 32px; letter-spacing: 2px; margin-bottom: 10px;
-  animation: glitch 1s infinite alternate; /* Animación de Pagina12.html[cite: 3] */
+  animation: glitch 1s infinite alternate;
 }
 
 @keyframes glitch {
@@ -231,6 +230,74 @@ body::after{
   70%{ transform:scaleY(40); opacity:1; }
   100%{ transform:scaleY(80); opacity:0; }
 }
+
+/* =========================================
+   ESTILOS PARA MÓVIL (PANTALLAS PEQUEÑAS)
+   ========================================= */
+@media (max-width: 768px) {
+  body {
+    overflow-y: auto; /* Permite scroll para ver la lista abajo */
+  }
+
+  .container {
+    flex-direction: column;
+    padding: 10px;
+    gap: 15px;
+    height: auto;
+  }
+
+  /* TV arriba cubriendo casi la mitad */
+  .tv-wrapper {
+    width: 100%;
+    height: auto;
+    order: 1;
+  }
+
+  .tv {
+    height: auto; /* Se ajusta al contenido vertical */
+    padding: 12px;
+  }
+
+  .tv-inner {
+    flex-direction: column; /* Pantalla arriba, panel abajo */
+    gap: 12px;
+  }
+
+  .screen-shell {
+    height: 45vh; /* Ocupa casi la mitad de la pantalla del móvil */
+    flex: none;
+    padding: 10px;
+  }
+
+  .tv-panel {
+    flex: none;
+    height: auto;
+    max-height: 300px; /* Evita que crezca demasiado */
+    background: rgba(0,0,0,0.4); /* Un poco más oscuro para legibilidad */
+  }
+
+  /* Lista de videos abajo */
+  .sidebar {
+    width: 100%;
+    order: 2;
+    padding: 10px;
+  }
+
+  .video-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Dos columnas para móviles */
+    gap: 10px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .video {
+    margin-bottom: 0;
+  }
+
+  /* Ocultar patas en móvil para ahorrar espacio */
+  .foot { display: none; }
+}
 </style>
 </head>
 <body>
@@ -238,6 +305,7 @@ body::after{
 <canvas id="shaderCanvas"></canvas>
 
 <div class="container">
+  <!-- Sidebar que ahora aparecerá abajo en móviles -->
   <aside class="sidebar glass">
     <div class="search-container">
       <input type="text" id="urlInput" placeholder="Pega URL de YouTube aquí...">
@@ -270,6 +338,7 @@ body::after{
           </div>
         </div>
 
+        <!-- El panel de comentarios ahora está debajo de la pantalla en móviles -->
         <div class="tv-panel">
           <div class="channel">
             <img id="avatar" src="https://unavatar.io/youtube/rickastley">
@@ -281,8 +350,8 @@ body::after{
           <button class="btn">Suscribirse</button>
           <button class="btn" style="margin-top: 5px;">👍 Like</button>
           <div style="margin-top: 15px;">
-            <h4 style="font-size: 12px; opacity: 0.6; text-transform: uppercase;">Comentarios</h4>
-            <div id="comments" style="margin-top: 8px; font-size: 13px; color: #ddd;">
+            <h4 style="font-size: 11px; opacity: 0.6; text-transform: uppercase;">Comentarios</h4>
+            <div id="comments" style="margin-top: 8px; font-size: 12px; color: #ddd;">
               <div class="glass" style="padding: 8px; margin-bottom: 5px; border-radius: 10px;">¡Sintonía perfecta!</div>
             </div>
           </div>
@@ -295,6 +364,7 @@ body::after{
 </div>
 
 <script>
+// (El script permanece igual para mantener la funcionalidad de YouTube y el fondo Shader)
 const data=[
   {id:"dQw4w9WgXcQ", name:"Rick Astley"},
   {id:"jfKfPfyJRdk", name:"Lofi Girl"},
@@ -304,7 +374,6 @@ const data=[
 let ytPlayer;
 let isOn = false;
 
-// API Iframe de YouTube
 var tag = document.createElement('script');
 tag.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(tag);
@@ -345,7 +414,6 @@ function loadVideoById(id) {
   }
 }
 
-// Cargar Sidebar
 const list = document.getElementById("list");
 data.forEach(v => {
   const div = document.createElement("div");
@@ -355,7 +423,6 @@ data.forEach(v => {
   list.appendChild(div);
 });
 
-// Encendido
 document.getElementById("overlay").onclick = () => {
   if(isOn) return;
   isOn = true;
@@ -366,7 +433,6 @@ document.getElementById("overlay").onclick = () => {
   }, 700);
 };
 
-// Shader Background
 const canvas = document.getElementById("shaderCanvas");
 const gl = canvas.getContext("webgl");
 function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; gl.viewport(0,0,canvas.width,canvas.height); }
