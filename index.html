@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Purple CRT TV - Glitch Edition</title>
+
+<style>
+:root{
+  --purple:#8a2be2;
+  --lila:#e0b0ff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  background:linear-gradient(135deg,#2e004e,#8a2be2,#d896ff);
+  color:white;
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:url("https://www.transparenttextures.com/patterns/noise.png");
+  opacity:.05;
+  pointer-events:none;
+}
+
+#shaderCanvas{
+  position:fixed;
+  inset:0;
+  z-index:-2;
+}
+
+.container{
+  display:flex;
+  width:100%;
+  height:100%;
+  gap:25px;
+  padding:25px;
+}
+
+/* SIDEBAR Y BUSCADOR */
+.glass{
+  background:rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:25px;
+  box-shadow:0 8px 40px rgba(0,0,0,.4);
+}
+
+.sidebar{
+  width:20%;
+  padding:15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.search-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-container input {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.3);
+  color: white;
+  outline: none;
+  font-size: 12px;
+}
+
+.search-container button {
+  padding: 8px;
+  border-radius: 12px;
+  border: none;
+  background: var(--purple);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.search-container button:hover { background: #a14dff; }
+
+.video-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.video{
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.3s;
+  overflow:hidden;
+  border-radius:15px;
+}
+
+.video:hover{ transform:scale(1.05); }
+.video img{ width:100%; display:block; }
+
+/* ===== TV MAIN (Proporciones Pagina12.html) ===== */
+.tv-wrapper {
+  width: 80%; /* Mantenido de Pagina12.html[cite: 3] */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tv{
+  position:relative;
+  width: 100%;
+  height: 90%; /* Mantenido de Pagina12.html[cite: 3] */
+  padding:18px;
+  border-radius:32px;
+  background: linear-gradient(145deg, #b06cff 0%, #7f2fff 18%, #5d18ca 48%, #42108f 78%, #2a045f 100%);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.55), inset 0 -12px 22px rgba(0,0,0,.7), 0 25px 60px rgba(0,0,0,.75);
+  border:2px solid rgba(255,255,255,.18);
+}
+
+.tv::before{
+  content:""; position:absolute; top:10px; left:35px; right:35px; height:18px;
+  border-radius:20px; background:linear-gradient(to bottom, rgba(255,255,255,.45), transparent);
+  filter:blur(2px);
+}
+
+.foot{
+  position:absolute; bottom:-18px; width:70px; height:20px;
+  background:linear-gradient(#111,#000); border-radius:0 0 14px 14px;
+  box-shadow:0 8px 18px rgba(0,0,0,.8);
+}
+.foot.left{ left:50px; }
+.foot.right{ right:50px; }
+
+/* ===== LAYOUT INTERNO ===== */
+.tv-inner{ display:flex; gap:18px; height: 100%; }
+
+.screen-shell{
+  flex: 3; height:100%;
+  background:linear-gradient(145deg,#26093f,#14031f);
+  border-radius:28px; padding:14px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), inset 0 8px 18px rgba(255,255,255,.06), inset 0 -18px 25px rgba(0,0,0,.85);
+}
+
+.screen-frame{
+  width:100%; height:100%;
+  background:linear-gradient(145deg,#3e145d,#14061f);
+  border-radius:22px; padding:14px;
+  box-shadow: inset 0 2px 8px rgba(255,255,255,.08), inset 0 -10px 15px rgba(0,0,0,.85);
+}
+
+.screen{ position:relative; width:100%; height:100%; overflow:hidden; border-radius:38px; background:black; }
+#player { width:100%; height:100%; position: absolute; top: 0; left: 0; }
+
+.scanlines{
+  position:absolute; inset:0; pointer-events:none; z-index:7;
+  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.18) 3px);
+}
+
+/* ===== EFECTO GLITCH (De Pagina12.html) ===== */
+.error-screen {
+  position: absolute; inset: 0; 
+  background: repeating-linear-gradient(0deg, #111 0px, #222 2px, #000 4px); /*[cite: 3] */
+  z-index: 15; display: none; flex-direction: column; justify-content: center; align-items: center;
+  color: #ff3333; text-shadow: 2px 2px 5px rgba(255,0,0,0.5); font-family: monospace;
+}
+
+.error-screen h2 {
+  font-size: 32px; letter-spacing: 2px; margin-bottom: 10px;
+  animation: glitch 1s infinite alternate; /* Animación de Pagina12.html[cite: 3] */
+}
+
+@keyframes glitch {
+  0% { transform: translateX(-2px); opacity: 0.8; }
+  100% { transform: translateX(2px); opacity: 1; }
+}
+
+.overlay{
+  position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
+  flex-direction:column; gap:20px; background:rgba(0,0,0,.8); z-index:20; cursor:pointer;
+}
+
+.play-circle{
+  width:100px; height:100px; border:4px solid rgba(255,255,255,.88); border-radius:50%;
+  display:flex; justify-content:center; align-items:center;
+}
+.play-circle::before{
+  content:""; border-left:28px solid white; border-top:18px solid transparent; border-bottom:18px solid transparent; margin-left:8px;
+}
+
+/* PANEL INTEGRADO */
+.tv-panel{
+  flex: 1; display:flex; flex-direction:column; gap:12px;
+  background: rgba(0,0,0,.25); border-radius: 18px; padding: 15px;
+  box-shadow: inset 0 0 15px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.05);
+  overflow-y: auto;
+}
+
+.channel{ display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+.channel img{
+  width:50px; height:50px; border-radius:50%; border: 2px solid rgba(255,255,255,0.2);
+  object-fit: cover;
+}
+
+.btn{
+  padding:10px; width:100%; border:none; border-radius:20px;
+  cursor:pointer; color:white; font-weight:bold; background:rgba(255,255,255,.15);
+}
+
+.startup{
+  position:absolute; top:50%; left:0; width:100%; height:4px;
+  background:white; box-shadow:0 0 30px white; transform:scaleY(0); z-index:25; pointer-events:none;
+}
+.startup.on{ animation:startupTV 1s ease forwards; }
+
+@keyframes startupTV{
+  0%{ transform:scaleY(0); opacity:1; }
+  30%{ transform:scaleY(1); opacity:1; }
+  70%{ transform:scaleY(40); opacity:1; }
+  100%{ transform:scaleY(80); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="shaderCanvas"></canvas>
+
+<div class="container">
+  <aside class="sidebar glass">
+    <div class="search-container">
+      <input type="text" id="urlInput" placeholder="Pega URL de YouTube aquí...">
+      <button onclick="handleSearch()">BUSCAR VIDEO</button>
+    </div>
+    <div class="video-list" id="list"></div>
+  </aside>
+
+  <div class="tv-wrapper">
+    <div class="tv">
+      <div class="tv-inner">
+        <div class="screen-shell">
+          <div class="screen-frame">
+            <div class="screen">
+              <div id="player"></div>
+              
+              <!-- PANTALLA DE ERROR CON GLITCH -->
+              <div id="errorScreen" class="error-screen">
+                <h2>SEÑAL PERDIDA</h2>
+                <p>Canal fuera de servicio</p>
+              </div>
+
+              <div class="scanlines"></div>
+              <div class="startup" id="startup"></div>
+              <div class="overlay" id="overlay">
+                <div class="play-circle"></div>
+                <div class="overlay-text">ENCENDER TV</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tv-panel">
+          <div class="channel">
+            <img id="avatar" src="https://unavatar.io/youtube/rickastley">
+            <div>
+              <h3 id="channel" style="font-size: 14px;">Rick Astley</h3>
+              <small style="opacity: 0.7;">Canal verificado</small>
+            </div>
+          </div>
+          <button class="btn">Suscribirse</button>
+          <button class="btn" style="margin-top: 5px;">👍 Like</button>
+          <div style="margin-top: 15px;">
+            <h4 style="font-size: 12px; opacity: 0.6; text-transform: uppercase;">Comentarios</h4>
+            <div id="comments" style="margin-top: 8px; font-size: 13px; color: #ddd;">
+              <div class="glass" style="padding: 8px; margin-bottom: 5px; border-radius: 10px;">¡Sintonía perfecta!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot left"></div>
+      <div class="foot right"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const data=[
+  {id:"dQw4w9WgXcQ", name:"Rick Astley"},
+  {id:"jfKfPfyJRdk", name:"Lofi Girl"},
+  {id:"3JZ_D3ELwOQ", name:"Music Station"}
+];
+
+let ytPlayer;
+let isOn = false;
+
+// API Iframe de YouTube
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('player', {
+    videoId: data[0].id,
+    playerVars: { 'autoplay': 0, 'rel': 0, 'controls': 1 },
+    events: {
+      'onReady': () => { if(isOn) ytPlayer.playVideo(); },
+      'onError': () => document.getElementById("errorScreen").style.display = "flex"
+    }
+  });
+}
+
+function handleSearch() {
+  const url = document.getElementById("urlInput").value;
+  const id = extractId(url);
+  if(id) loadVideoById(id);
+  document.getElementById("urlInput").value = "";
+}
+
+function extractId(url) {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length == 11) ? match[2] : url;
+}
+
+function loadVideoById(id) {
+  document.getElementById("errorScreen").style.display = "none";
+  if(ytPlayer && ytPlayer.loadVideoById) {
+    ytPlayer.loadVideoById(id);
+    setTimeout(() => {
+      const videoData = ytPlayer.getVideoData();
+      document.getElementById("channel").innerText = videoData.author || "Canal Desconocido";
+      document.getElementById("avatar").src = `https://unavatar.io/youtube/${encodeURIComponent(videoData.author)}`;
+    }, 1000);
+  }
+}
+
+// Cargar Sidebar
+const list = document.getElementById("list");
+data.forEach(v => {
+  const div = document.createElement("div");
+  div.className = "video glass";
+  div.innerHTML = `<img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg">`;
+  div.onclick = () => loadVideoById(v.id);
+  list.appendChild(div);
+});
+
+// Encendido
+document.getElementById("overlay").onclick = () => {
+  if(isOn) return;
+  isOn = true;
+  document.getElementById("startup").classList.add("on");
+  setTimeout(() => {
+    document.getElementById("overlay").style.display = "none";
+    ytPlayer.playVideo();
+  }, 700);
+};
+
+// Shader Background
+const canvas = document.getElementById("shaderCanvas");
+const gl = canvas.getContext("webgl");
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; gl.viewport(0,0,canvas.width,canvas.height); }
+resize(); onresize = resize;
+const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+const fs = `precision mediump float; uniform float t; uniform vec2 r;
+void main(){ vec2 uv=gl_FragCoord.xy/r; vec3 c=vec3(0.3,0.1,0.5)+0.2*sin(t+uv.xyx+vec3(0,2,4)); gl_FragColor=vec4(c*0.4,1.); }`;
+function shader(type,src){ const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+const pr = gl.createProgram();
+gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));
+gl.linkProgram(pr); gl.useProgram(pr);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(pr,"p"); gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+function render(time){ gl.uniform1f(gl.getUniformLocation(pr,"t"),time*0.001);
+gl.uniform2f(gl.getUniformLocation(pr,"r"),canvas.width,canvas.height);
+gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(render); }
+render(0);
+</script>
+</body>
+</html>
