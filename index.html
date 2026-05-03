@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aero Purple CRT TV - Mobile Ready</title>
+<title>Aero Purple CRT TV - Final Edition</title>
 
 <style>
 :root{
@@ -19,9 +19,13 @@
 }
 
 body{
-  height:100vh;
-  overflow:hidden;
+  height:auto;
+  min-height: 100vh;
+  overflow-y:auto; 
+  overflow-x: hidden;
   display:flex;
+  flex-direction: column; 
+  align-items: center;    
   background:linear-gradient(135deg,#2e004e,#8a2be2,#d896ff);
   color:white;
 }
@@ -41,15 +45,7 @@ body::after{
   z-index:-2;
 }
 
-.container{
-  display:flex;
-  width:100%;
-  height:100%;
-  gap:25px;
-  padding:25px;
-}
-
-/* SIDEBAR Y BUSCADOR */
+/* Estilo Base de Cristal para Paneles */
 .glass{
   background:rgba(255,255,255,.1);
   backdrop-filter:blur(20px);
@@ -58,245 +54,155 @@ body::after{
   box-shadow:0 8px 40px rgba(0,0,0,.4);
 }
 
-.sidebar{
-  width:20%;
-  padding:15px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.search-container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.search-container input {
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(0,0,0,0.3);
-  color: white;
-  outline: none;
-  font-size: 12px;
-}
-
-.search-container button {
-  padding: 8px;
-  border-radius: 12px;
-  border: none;
-  background: var(--purple);
+/* ===== ESTILO MAESTRO PARA BOTONES (EFECTO TV/CRISTAL) ===== */
+.neon-btn-style {
+  position: relative;
+  background: linear-gradient(145deg, #b06cff 0%, #5d18ca 50%, #2a045f 100%);
+  border: 2px solid rgba(255,255,255,0.3);
+  box-shadow: inset 0 2px 5px rgba(255,255,255,.4), 
+              inset 0 -5px 10px rgba(0,0,0,.6), 
+              0 5px 15px rgba(0,0,0,0.3);
   color: white;
   font-weight: bold;
   cursor: pointer;
-  transition: 0.3s;
-}
-
-.search-container button:hover { background: #a14dff; }
-
-.video-list {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.video{
-  margin-bottom:12px;
-  cursor:pointer;
-  transition:.3s;
-  overflow:hidden;
-  border-radius:15px;
-}
-
-.video:hover{ transform:scale(1.05); }
-.video img{ width:100%; display:block; }
-
-/* ===== TV MAIN ===== */
-.tv-wrapper {
-  width: 80%;
+  overflow: hidden;
+  transition: transform 0.2s, filter 0.3s;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
+.neon-btn-style::before {
+  content: "";
+  position: absolute;
+  top: 2px; left: 10%; right: 10%; height: 35%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.neon-btn-style:hover {
+  transform: scale(1.02);
+  filter: brightness(1.2);
+}
+
+/* ===== BARRA SUPERIOR (HEADER) ===== */
+.top-bar {
+  width: 95%;
+  max-width: 1200px;
+  height: 80px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 25px;
+  z-index: 50;
+}
+
+.header-search { display: flex; gap: 12px; }
+.header-search input {
+  padding: 10px 15px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.4);
+  color: white;
+  outline: none;
+  font-size: 14px;
+  width: 350px;
+}
+.header-search button { padding: 0 20px; border-radius: 15px; height: 40px; }
+
+.header-right { display: flex; justify-content: flex-end; align-items: center; gap: 15px; }
+
+.logo-neon-tv { width: 130px; height: 45px; border-radius: 12px; }
+.neon-marquee { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; }
+.neon-text {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 15px;
+  text-shadow: 0 0 5px #fff, 0 0 15px #8a2be2;
+  animation: slideNeon 5s linear infinite;
+}
+@keyframes slideNeon { 0% { left: -100%; } 100% { left: 100%; } }
+
+.profile-pic { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); object-fit: cover; }
+.menu-btn { width: 45px; height: 45px; border-radius: 12px; font-size: 22px; }
+
+/* ===== CONTENEDOR DE PANELES ===== */
+.container{
+  display:flex;
+  flex-direction: column; 
+  align-items: center; 
+  width: 100%;
+  max-width: 1200px; 
+  gap: 30px;
+  padding: 30px 0;
+  z-index: 5;
+}
+
+/* ===== SECCIÓN TV ===== */
+.tv-wrapper { width: 100%; }
 .tv{
   position:relative;
   width: 100%;
-  height: 90%;
-  padding:18px;
-  border-radius:32px;
+  padding:22px;
+  border-radius:36px;
   background: linear-gradient(145deg, #b06cff 0%, #7f2fff 18%, #5d18ca 48%, #42108f 78%, #2a045f 100%);
-  box-shadow: inset 0 2px 2px rgba(255,255,255,.55), inset 0 -12px 22px rgba(0,0,0,.7), 0 25px 60px rgba(0,0,0,.75);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.55), inset 0 -12px 22px rgba(0,0,0,.7), 0 35px 70px rgba(0,0,0,.8);
   border:2px solid rgba(255,255,255,.18);
 }
 
-.tv::before{
-  content:""; position:absolute; top:10px; left:35px; right:35px; height:18px;
-  border-radius:20px; background:linear-gradient(to bottom, rgba(255,255,255,.45), transparent);
-  filter:blur(2px);
-}
+.foot{ position:absolute; bottom:-20px; width:80px; height:22px; background:linear-gradient(#111,#000); border-radius:0 0 16px 16px; }
+.foot.left{ left:70px; }
+.foot.right{ right:70px; }
 
-.foot{
-  position:absolute; bottom:-18px; width:70px; height:20px;
-  background:linear-gradient(#111,#000); border-radius:0 0 14px 14px;
-  box-shadow:0 8px 18px rgba(0,0,0,.8);
-}
-.foot.left{ left:50px; }
-.foot.right{ right:50px; }
+.tv-inner{ display:flex; gap:20px; }
 
-/* ===== LAYOUT INTERNO ===== */
-.tv-inner{ display:flex; gap:18px; height: 100%; }
-
-.screen-shell{
-  flex: 3; height:100%;
-  background:linear-gradient(145deg,#26093f,#14031f);
-  border-radius:28px; padding:14px;
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.08), inset 0 8px 18px rgba(255,255,255,.06), inset 0 -18px 25px rgba(0,0,0,.85);
-}
-
-.screen-frame{
-  width:100%; height:100%;
-  background:linear-gradient(145deg,#3e145d,#14061f);
-  border-radius:22px; padding:14px;
-  box-shadow: inset 0 2px 8px rgba(255,255,255,.08), inset 0 -10px 15px rgba(0,0,0,.85);
-}
-
-.screen{ position:relative; width:100%; height:100%; overflow:hidden; border-radius:38px; background:black; }
+.screen-shell{ flex: 3; background:linear-gradient(145deg,#26093f,#14031f); border-radius:32px; padding:16px; }
+.screen-frame{ width:100%; aspect-ratio: 4/3; background:linear-gradient(145deg,#3e145d,#14061f); border-radius:24px; padding:16px; }
+.screen{ position:relative; width:100%; height:100%; overflow:hidden; border-radius:42px; background:black; }
 #player { width:100%; height:100%; position: absolute; top: 0; left: 0; }
 
-.scanlines{
-  position:absolute; inset:0; pointer-events:none; z-index:7;
-  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.18) 3px);
-}
-
+/* ===== PANTALLA DE ERROR (RESTAURADA)[cite: 1] ===== */
 .error-screen {
   position: absolute; inset: 0; 
   background: repeating-linear-gradient(0deg, #111 0px, #222 2px, #000 4px);
   z-index: 15; display: none; flex-direction: column; justify-content: center; align-items: center;
   color: #ff3333; text-shadow: 2px 2px 5px rgba(255,0,0,0.5); font-family: monospace;
 }
+.error-screen h2 { font-size: 32px; letter-spacing: 2px; margin-bottom: 10px; animation: glitch 1s infinite alternate; }
+@keyframes glitch { 0% { transform: translateX(-2px); opacity: 0.8; } 100% { transform: translateX(2px); opacity: 1; } }
 
-.error-screen h2 {
-  font-size: 32px; letter-spacing: 2px; margin-bottom: 10px;
-  animation: glitch 1s infinite alternate;
-}
+.scanlines{ position:absolute; inset:0; pointer-events:none; z-index:7; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.15) 3px); }
 
-@keyframes glitch {
-  0% { transform: translateX(-2px); opacity: 0.8; }
-  100% { transform: translateX(2px); opacity: 1; }
-}
+.overlay{ position:absolute; inset:0; display:flex; justify-content:center; align-items:center; flex-direction:column; gap:20px; background:rgba(0,0,0,.8); z-index:20; cursor:pointer; }
+.play-circle{ width:100px; height:100px; border:4px solid white; border-radius:50%; display:flex; justify-content:center; align-items:center; }
+.play-circle::before{ content:""; border-left:25px solid white; border-top:18px solid transparent; border-bottom:18px solid transparent; margin-left:8px; }
 
-.overlay{
-  position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
-  flex-direction:column; gap:20px; background:rgba(0,0,0,.8); z-index:20; cursor:pointer;
-}
+/* Panel de Información Lateral */
+.tv-panel{ flex: 1; display:flex; flex-direction:column; gap:15px; background: rgba(0,0,0,.3); border-radius: 20px; padding: 20px; }
+.channel{ display:flex; gap:12px; align-items:center; }
+.channel img{ width:55px; height:55px; border-radius:50%; border: 2px solid var(--purple); }
 
-.play-circle{
-  width:100px; height:100px; border:4px solid rgba(255,255,255,.88); border-radius:50%;
-  display:flex; justify-content:center; align-items:center;
-}
-.play-circle::before{
-  content:""; border-left:28px solid white; border-top:18px solid transparent; border-bottom:18px solid transparent; margin-left:8px;
-}
+.interaction-row { display: flex; gap: 8px; margin-top: 5px; }
+.btn-small { flex: 1; height: 40px; border-radius: 12px; font-size: 12px; }
 
-/* PANEL INTEGRADO */
-.tv-panel{
-  flex: 1; display:flex; flex-direction:column; gap:12px;
-  background: rgba(0,0,0,.25); border-radius: 18px; padding: 15px;
-  box-shadow: inset 0 0 15px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.05);
-  overflow-y: auto;
-}
+/* ===== LISTA DE VIDEOS ===== */
+.sidebar{ width: 100%; padding: 25px; }
+.video-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.video{ cursor:pointer; transition:.3s; overflow:hidden; border-radius:20px; }
+.video:hover{ transform:translateY(-5px); }
+.video img{ width:100%; display:block; }
 
-.channel{ display:flex; gap:10px; align-items:center; margin-bottom:10px; }
-.channel img{
-  width:50px; height:50px; border-radius:50%; border: 2px solid rgba(255,255,255,0.2);
-  object-fit: cover;
-}
+.settings-panel { position: fixed; top: 0; right: -320px; width: 300px; height: 100vh; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(30px); z-index: 100; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 20px; }
+.settings-panel.open { right: 0; }
 
-.btn{
-  padding:10px; width:100%; border:none; border-radius:20px;
-  cursor:pointer; color:white; font-weight:bold; background:rgba(255,255,255,.15);
-}
-
-.startup{
-  position:absolute; top:50%; left:0; width:100%; height:4px;
-  background:white; box-shadow:0 0 30px white; transform:scaleY(0); z-index:25; pointer-events:none;
-}
-.startup.on{ animation:startupTV 1s ease forwards; }
-
-@keyframes startupTV{
-  0%{ transform:scaleY(0); opacity:1; }
-  30%{ transform:scaleY(1); opacity:1; }
-  70%{ transform:scaleY(40); opacity:1; }
-  100%{ transform:scaleY(80); opacity:0; }
-}
-
-/* =========================================
-   ESTILOS PARA MÓVIL (PANTALLAS PEQUEÑAS)
-   ========================================= */
 @media (max-width: 768px) {
-  body {
-    overflow-y: auto; /* Permite scroll para ver la lista abajo */
-  }
-
-  .container {
-    flex-direction: column;
-    padding: 10px;
-    gap: 15px;
-    height: auto;
-  }
-
-  /* TV arriba cubriendo casi la mitad */
-  .tv-wrapper {
-    width: 100%;
-    height: auto;
-    order: 1;
-  }
-
-  .tv {
-    height: auto; /* Se ajusta al contenido vertical */
-    padding: 12px;
-  }
-
-  .tv-inner {
-    flex-direction: column; /* Pantalla arriba, panel abajo */
-    gap: 12px;
-  }
-
-  .screen-shell {
-    height: 45vh; /* Ocupa casi la mitad de la pantalla del móvil */
-    flex: none;
-    padding: 10px;
-  }
-
-  .tv-panel {
-    flex: none;
-    height: auto;
-    max-height: 300px; /* Evita que crezca demasiado */
-    background: rgba(0,0,0,0.4); /* Un poco más oscuro para legibilidad */
-  }
-
-  /* Lista de videos abajo */
-  .sidebar {
-    width: 100%;
-    order: 2;
-    padding: 10px;
-  }
-
-  .video-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr; /* Dos columnas para móviles */
-    gap: 10px;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .video {
-    margin-bottom: 0;
-  }
-
-  /* Ocultar patas en móvil para ahorrar espacio */
-  .foot { display: none; }
+  .top-bar { grid-template-columns: 1fr; height: auto; padding: 20px; gap: 20px; }
+  .header-search input { width: 100%; }
+  .header-right { justify-content: center; }
+  .tv-inner { flex-direction: column; }
 }
 </style>
 </head>
@@ -304,16 +210,28 @@ body::after{
 
 <canvas id="shaderCanvas"></canvas>
 
-<div class="container">
-  <!-- Sidebar que ahora aparecerá abajo en móviles -->
-  <aside class="sidebar glass">
-    <div class="search-container">
-      <input type="text" id="urlInput" placeholder="Pega URL de YouTube aquí...">
-      <button onclick="handleSearch()">BUSCAR VIDEO</button>
+<header class="top-bar glass">
+  <div></div>
+  <div class="header-search">
+    <input type="text" id="urlInput" placeholder="Sintonizar URL de YouTube...">
+    <button class="neon-btn-style" onclick="handleSearch()">BUSCAR</button>
+  </div>
+  <div class="header-right">
+    <div class="logo-neon-tv neon-btn-style">
+      <div class="neon-marquee"><span class="neon-text">ℕ𝔼𝕆ℕ 𝕋𝕍</span></div>
     </div>
-    <div class="video-list" id="list"></div>
-  </aside>
+    <img class="profile-pic" src="https://unavatar.io/youtube/rickastley" alt="User">
+    <button class="menu-btn neon-btn-style" onclick="toggleSettings()">☰</button>
+  </div>
+</header>
 
+<div id="settingsPanel" class="settings-panel">
+  <h2 style="margin-bottom: 20px;">AJUSTES</h2>
+  <button class="neon-btn-style" style="width: 100%; height: 45px;" onclick="toggleSettings()">CERRAR</button>
+</div>
+
+<div class="container">
+  
   <div class="tv-wrapper">
     <div class="tv">
       <div class="tv-inner">
@@ -322,37 +240,41 @@ body::after{
             <div class="screen">
               <div id="player"></div>
               
-              <!-- PANTALLA DE ERROR CON GLITCH -->
+              <!-- PANTALLA DE ERROR RESTAURADA[cite: 1] -->
               <div id="errorScreen" class="error-screen">
                 <h2>SEÑAL PERDIDA</h2>
                 <p>Canal fuera de servicio</p>
               </div>
 
               <div class="scanlines"></div>
-              <div class="startup" id="startup"></div>
               <div class="overlay" id="overlay">
                 <div class="play-circle"></div>
-                <div class="overlay-text">ENCENDER TV</div>
+                <div style="margin-top:10px; font-weight:bold;">ENCENDER</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- El panel de comentarios ahora está debajo de la pantalla en móviles -->
         <div class="tv-panel">
           <div class="channel">
             <img id="avatar" src="https://unavatar.io/youtube/rickastley">
             <div>
-              <h3 id="channel" style="font-size: 14px;">Rick Astley</h3>
-              <small style="opacity: 0.7;">Canal verificado</small>
+              <h3 id="channel" style="font-size: 16px;">Rick Astley</h3>
+              <small style="opacity: 0.6;">Oficial</small>
             </div>
           </div>
-          <button class="btn">Suscribirse</button>
-          <button class="btn" style="margin-top: 5px;">👍 Like</button>
+          <button class="neon-btn-style" style="height:45px; border-radius:15px; margin-top:10px;">SUSCRIBIRSE</button>
+          
+          <!-- FILA DE LIKES AJUSTADA -->
+          <div class="interaction-row">
+            <button class="neon-btn-style btn-small">👍 LIKE</button>
+            <button class="neon-btn-style btn-small">👎</button>
+          </div>
+
           <div style="margin-top: 15px;">
-            <h4 style="font-size: 11px; opacity: 0.6; text-transform: uppercase;">Comentarios</h4>
-            <div id="comments" style="margin-top: 8px; font-size: 12px; color: #ddd;">
-              <div class="glass" style="padding: 8px; margin-bottom: 5px; border-radius: 10px;">¡Sintonía perfecta!</div>
+            <p style="font-size: 12px; opacity: 0.5;">COMENTARIOS</p>
+            <div class="glass" style="padding: 10px; margin-top: 10px; border-radius: 12px; font-size: 13px;">
+              ¡Sintonía perfecta! 💜
             </div>
           </div>
         </div>
@@ -361,14 +283,21 @@ body::after{
       <div class="foot right"></div>
     </div>
   </div>
+
+  <aside class="sidebar glass">
+    <h3 style="margin-bottom: 20px; letter-spacing: 1px;">VIDEOS RELACIONADOS</h3>
+    <div class="video-list" id="list"></div>
+  </aside>
+
 </div>
 
 <script>
-// (El script permanece igual para mantener la funcionalidad de YouTube y el fondo Shader)
+function toggleSettings() { document.getElementById("settingsPanel").classList.toggle("open"); }
+
 const data=[
-  {id:"dQw4w9WgXcQ", name:"Rick Astley"},
-  {id:"jfKfPfyJRdk", name:"Lofi Girl"},
-  {id:"3JZ_D3ELwOQ", name:"Music Station"}
+  {id:"dQw4w9WgXcQ", name:"Rick"},
+  {id:"jfKfPfyJRdk", name:"Lofi"},
+  {id:"3JZ_D3ELwOQ", name:"Synth"}
 ];
 
 let ytPlayer;
@@ -383,8 +312,7 @@ function onYouTubeIframeAPIReady() {
     videoId: data[0].id,
     playerVars: { 'autoplay': 0, 'rel': 0, 'controls': 1 },
     events: {
-      'onReady': () => { if(isOn) ytPlayer.playVideo(); },
-      'onError': () => document.getElementById("errorScreen").style.display = "flex"
+      'onError': () => document.getElementById("errorScreen").style.display = "flex" // Manejo de error[cite: 1]
     }
   });
 }
@@ -393,7 +321,6 @@ function handleSearch() {
   const url = document.getElementById("urlInput").value;
   const id = extractId(url);
   if(id) loadVideoById(id);
-  document.getElementById("urlInput").value = "";
 }
 
 function extractId(url) {
@@ -406,11 +333,6 @@ function loadVideoById(id) {
   document.getElementById("errorScreen").style.display = "none";
   if(ytPlayer && ytPlayer.loadVideoById) {
     ytPlayer.loadVideoById(id);
-    setTimeout(() => {
-      const videoData = ytPlayer.getVideoData();
-      document.getElementById("channel").innerText = videoData.author || "Canal Desconocido";
-      document.getElementById("avatar").src = `https://unavatar.io/youtube/${encodeURIComponent(videoData.author)}`;
-    }, 1000);
   }
 }
 
@@ -424,13 +346,8 @@ data.forEach(v => {
 });
 
 document.getElementById("overlay").onclick = () => {
-  if(isOn) return;
-  isOn = true;
-  document.getElementById("startup").classList.add("on");
-  setTimeout(() => {
-    document.getElementById("overlay").style.display = "none";
-    ytPlayer.playVideo();
-  }, 700);
+  document.getElementById("overlay").style.display = "none";
+  ytPlayer.playVideo();
 };
 
 const canvas = document.getElementById("shaderCanvas");
